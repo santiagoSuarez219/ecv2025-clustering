@@ -2,3 +2,26 @@ lab2
 public
 CLAUDE.md
 spec.md
+
+# Raw and processed data (large files, not tracked)
+data/raw/
+data/processed/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+*.DS_Store
+
+# Virtual environments
+.venv/
+venv/
+env/
