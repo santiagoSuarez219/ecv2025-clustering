@@ -15,9 +15,9 @@ Place the following files in `data/raw/`:
 
 | File | Module | Rows | Columns |
 |------|--------|------|---------|
-| `Características y composición del hogar.csv` | Cap. D — Household | 235,350 | 78 |
-| `Educación.csv` | Cap. G — Education | 221,043 | 82 |
-| `Tecnologías de información y comunicación.csv` | Cap. I — TIC | 221,043 | 89 |
+| `household.csv` | Cap. D — Household | 235,350 | 78 |
+| `education.csv` | Cap. G — Education | 221,043 | 82 |
+| `ict.csv` | Cap. I — ICT | 221,043 | 89 |
 
 - Separator: `;`
 - Encoding: UTF-8
