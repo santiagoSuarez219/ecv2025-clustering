@@ -1,41 +1,32 @@
 """
-features.py — OOP feature extraction for ECV 2025.
-
-Provides five classes that transform the merged ECV 2025 DataFrame into
-domain-specific feature matrices. Requires cleaner.py recoding functions to
-have been applied first (zona_establecimiento, nivel_educativo_grupo,
-grupo_etario, etnia_grupo, sexo must exist in the DataFrame).
+OOP classes for extracting features from the merged ECV 2025 DataFrame.
+Each class handles one domain (household, education, ICT) and FeatureMatrix
+combines them into a single table.
 """
 
 import pandas as pd
 from abc import ABC, abstractmethod
 
-
-# ---------------------------------------------------------------------------
-# Base class
-# ---------------------------------------------------------------------------
-
 class FeatureExtractor(ABC):
     """Abstract base class for all ECV 2025 feature extractors.
 
-    Provides weighted statistics (mean, proportion, estimated population)
-    using the FEX_C expansion factor. Subclasses must override
-    ``required_columns`` and implement ``extract()``.
-
     Args:
         df: Merged and recoded ECV 2025 DataFrame.
-        expansion_col: Name of the expansion-factor column (default ``FEX_C``).
+        expansion_col: Name of the expansion-factor column (default FEX_C).
     """
 
     required_columns = []
 
     def __init__(self, df, expansion_col="FEX_C"):
+        """Store the DataFrame and expansion-factor column name.
+
+        Args:
+            df: Merged ECV 2025 DataFrame.
+            expansion_col: Name of the expansion-factor column (default FEX_C).
+        """
         self.df = df
         self.expansion_col = expansion_col
 
-    # ------------------------------------------------------------------
-    # Weighted statistics
-    # ------------------------------------------------------------------
 
     def weighted_mean(self, col, mask=None):
         """Compute the expansion-factor weighted mean of a numeric column.
@@ -45,16 +36,20 @@ class FeatureExtractor(ABC):
             mask: Optional boolean Series restricting the universe of rows.
 
         Returns:
-            Float — weighted mean: Σ(value_i · weight_i) / Σ weight_i.
+            Float — weighted mean.
         """
-        values, weights = self._values_and_weights(col, mask)
+        if mask is None:
+            mask = pd.Series(True, index=self.df.index)
+        full_mask = mask & self.df[col].notna()
+        values = self.df.loc[full_mask, col].astype(float)
+        weights = self.df.loc[full_mask, self.expansion_col]
         return float((values * weights).sum() / weights.sum())
 
     def weighted_proportion(self, bool_series, mask=None):
         """Compute the expansion-factor weighted proportion of True in a boolean Series.
 
         Args:
-            bool_series: Boolean Series aligned with ``self.df``.
+            bool_series: Boolean Series aligned with self.df.
             mask: Optional boolean Series restricting the universe of rows.
 
         Returns:
@@ -80,60 +75,26 @@ class FeatureExtractor(ABC):
             return float(self.df[self.expansion_col].sum())
         return float(self.df.loc[mask, self.expansion_col].sum())
 
-    # ------------------------------------------------------------------
-    # Abstract interface
-    # ------------------------------------------------------------------
 
     @abstractmethod
     def extract(self):
         """Build and return the domain feature DataFrame.
 
         Returns:
-            DataFrame with one row per person (same index as ``self.df``)
+            DataFrame with one row per person (same index as self.df)
             and one column per feature.
         """
         raise NotImplementedError
 
-    # ------------------------------------------------------------------
-    # Internal helpers
-    # ------------------------------------------------------------------
-
-    def _values_and_weights(self, col, mask):
-        """Return aligned value and weight Series, dropping NaN rows.
-
-        Args:
-            col: Column name to retrieve values from.
-            mask: Boolean Series universe mask, or None for all rows.
-
-        Returns:
-            Tuple ``(values, weights)`` as float Series.
-        """
-        if mask is None:
-            mask = pd.Series(True, index=self.df.index)
-        full_mask = mask & self.df[col].notna()
-        values = self.df.loc[full_mask, col].astype(float)
-        weights = self.df.loc[full_mask, self.expansion_col]
-        return values, weights
-
-
-# ---------------------------------------------------------------------------
-# Domain extractors
-# ---------------------------------------------------------------------------
-
 class HouseholdFeatures(FeatureExtractor):
-    """Extract sociodemographic and household features (prefix ``hh_``).
+    """Extracts sociodemographic features from the household module (prefix hh_).
 
-    Requires cleaner.py recoding functions to have produced the columns
-    ``sexo``, ``grupo_etario``, and ``etnia_grupo`` in the DataFrame.
-
-    Output features (7):
-        hh_edad, hh_grupo_etario, hh_sexo, hh_etnia_grupo,
-        hh_educacion_max_padres_codigo, hh_educacion_max_padres_grupo,
-        hh_es_campesino.
+    Produces 7 features: age, age group, sex, ethnicity group, parents' max
+    education code, parents' max education group, and campesino status.
 
     Args:
         df: Merged and recoded ECV 2025 DataFrame.
-        expansion_col: Expansion-factor column name (default ``FEX_C``).
+        expansion_col: Expansion-factor column name (default FEX_C).
     """
 
     required_columns = [
@@ -151,9 +112,6 @@ class HouseholdFeatures(FeatureExtractor):
 
     def extract(self):
         """Build household feature DataFrame.
-
-        Args:
-            (no arguments — uses ``self.df`` set at construction time)
 
         Returns:
             DataFrame with columns hh_edad, hh_grupo_etario, hh_sexo,
@@ -178,25 +136,20 @@ class HouseholdFeatures(FeatureExtractor):
 
 
 class EducationFeatures(FeatureExtractor):
-    """Extract education domain features (prefix ``edu_``).
+    """Extracts education-related features from the ECV (prefix edu_).
 
-    Requires cleaner.py to have produced ``nivel_educativo_grupo``.
-
-    Output features (3):
-        edu_alfabetizado, edu_asiste_actualmente, edu_nivel_grupo.
+    Produces 3 features: literacy status, current school attendance,
+    and education level group.
 
     Args:
         df: Merged and recoded ECV 2025 DataFrame.
-        expansion_col: Expansion-factor column name (default ``FEX_C``).
+        expansion_col: Expansion-factor column name (default FEX_C).
     """
 
     required_columns = ["P6160", "P8586", "P8587", "nivel_educativo_grupo"]
 
     def extract(self):
         """Build education feature DataFrame.
-
-        Args:
-            (no arguments — uses ``self.df`` set at construction time)
 
         Returns:
             DataFrame with columns edu_alfabetizado, edu_asiste_actualmente,
@@ -232,22 +185,16 @@ class EducationFeatures(FeatureExtractor):
 
 
 class TICFeatures(FeatureExtractor):
-    """Extract ICT domain features (prefix ``tic_``).
+    """Extracts ICT domain features from the ECV (prefix tic_).
 
-    Output features (9):
-        tic_indice_habilidades_digitales (0–12),
-        tic_diversidad_dispositivos (0–8),
-        tic_diversidad_usos_internet (0–21),
-        tic_diversidad_lugares_acceso (0–8),
-        tic_diversidad_actividades_celular (0–6),
-        tic_frecuencia_uso_celular (P769),
-        tic_frecuencia_uso_internet (P1084),
-        tic_tiene_celular_propio (bool),
-        tic_tiene_smartphone (bool).
+    Produces 9 features including digital skills index (0-12), device diversity
+    (0-8), internet use diversity (0-21), access place diversity (0-8), phone
+    activity diversity (0-6), phone and internet usage frequency, and two boolean
+    flags for phone ownership and smartphone ownership.
 
     Args:
         df: Merged ECV 2025 DataFrame.
-        expansion_col: Expansion-factor column name (default ``FEX_C``).
+        expansion_col: Expansion-factor column name (default FEX_C).
     """
 
     _COLS_DIGITAL_SKILLS  = [f"P1710S{i}" for i in range(1, 13)]
@@ -264,9 +211,6 @@ class TICFeatures(FeatureExtractor):
 
     def extract(self):
         """Build ICT feature DataFrame.
-
-        Args:
-            (no arguments — uses ``self.df`` set at construction time)
 
         Returns:
             DataFrame with 9 TIC feature columns (one row per person).
@@ -297,26 +241,27 @@ class TICFeatures(FeatureExtractor):
         all_nan = subset.isna().all(axis=1)
         return counts.mask(all_nan)
 
-
-# ---------------------------------------------------------------------------
-# Feature matrix orchestrator
-# ---------------------------------------------------------------------------
-
 class FeatureMatrix:
-    """Orchestrate the three domain extractors into a single feature matrix.
+    """Runs all three domain extractors and combines their output into one table.
 
-    Combines HouseholdFeatures, EducationFeatures, and TICFeatures into one
-    consolidated DataFrame per person (5 identifier columns + 19 features =
-    24 columns total).
+    The final matrix has 5 identifier columns (DIRECTORIO, SECUENCIA_ENCUESTA,
+    SECUENCIA_P, ORDEN, FEX_C) plus 19 features from the three domains,
+    for a total of 24 columns per person.
 
     Args:
         df: Merged and recoded ECV 2025 DataFrame.
-        expansion_col: Expansion-factor column name (default ``FEX_C``).
+        expansion_col: Expansion-factor column name (default FEX_C).
     """
 
     _ID_COLS = ["DIRECTORIO", "SECUENCIA_ENCUESTA", "SECUENCIA_P", "ORDEN", "FEX_C"]
 
     def __init__(self, df, expansion_col="FEX_C"):
+        """Instantiate the three domain extractors over the same DataFrame.
+
+        Args:
+            df: Merged and recoded ECV 2025 DataFrame.
+            expansion_col: Expansion-factor column name (default FEX_C).
+        """
         self.df = df
         self.expansion_col = expansion_col
         self._hh  = HouseholdFeatures(df, expansion_col)
@@ -331,9 +276,6 @@ class FeatureMatrix:
             2. Household features hh_*  (7 cols)
             3. Education features edu_* (3 cols)
             4. ICT features tic_*       (9 cols)
-
-        Args:
-            (no arguments — uses ``self.df`` set at construction time)
 
         Returns:
             DataFrame with 24 columns and one row per person.
