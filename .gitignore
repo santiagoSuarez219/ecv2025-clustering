@@ -2,9 +2,9 @@ lab2
 public
 CLAUDE.md
 spec.md
+validation.md
 
 # Raw and processed data (large files, not tracked)
-data/raw/
 data/processed/
 
 # Python
@@ -25,3 +25,7 @@ __pycache__/
 .venv/
 venv/
 env/
+
+.agents/
+skills-lock.json
+.claude/
