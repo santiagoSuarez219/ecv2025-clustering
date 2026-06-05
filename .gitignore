@@ -4,8 +4,6 @@ CLAUDE.md
 spec.md
 validation.md
 
-# Raw and processed data (large files, not tracked)
-data/processed/
 
 # Python
 __pycache__/
