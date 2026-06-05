@@ -7,25 +7,6 @@ import pandas as pd
 from sklearn.preprocessing import StandardScaler
 
 
-def report_missing(df):
-    """Build a summary table showing how many values are missing per column.
-
-    Args:
-        df: Merged ECV 2025 DataFrame.
-
-    Returns:
-        DataFrame with columns n_missing and pct_missing, sorted from most
-        to least missing. Only columns that have at least one NaN are included.
-    """
-    n_missing = df.isna().sum()
-    pct_missing = (n_missing / len(df) * 100).round(2)
-    result = (
-        pd.DataFrame({"n_missing": n_missing, "pct_missing": pct_missing})
-        .query("n_missing > 0")
-        .sort_values("pct_missing", ascending=False)
-    )
-    return result
-
 def recode_zone(df):
     """Add zona_establecimiento (urban/rural) based on P6223.
 

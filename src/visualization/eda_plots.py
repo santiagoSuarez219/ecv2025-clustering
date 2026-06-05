@@ -6,26 +6,6 @@ Each function returns (fig, ax) so the caller can save or display as needed.
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-def plot_distribution(df, col, title=""):
-    """Histogram with KDE overlay for a numeric column.
-
-    Args:
-        df: DataFrame with the column to plot.
-        col: Numeric column name.
-        title: Optional plot title.
-
-    Returns:
-        Tuple (fig, ax).
-    """
-    fig, ax = plt.subplots(figsize=(8, 5))
-    sns.histplot(data=df, x=col, kde=True, ax=ax)
-    ax.set_xlabel(col)
-    ax.set_ylabel("Count")
-    ax.set_title(title or f"Distribution of {col}")
-    fig.tight_layout()
-    return fig, ax
-
-
 def plot_boxplot_by_group(df, col, group_col, title=""):
     """Boxplot of a numeric column, split by a categorical grouping variable.
 
@@ -81,54 +61,6 @@ def plot_correlation_heatmap(df, cols, title=""):
     return fig, ax
 
 
-def plot_pairplot(df, cols, hue=None):
-    """Scatterplot matrix for a set of columns, with optional color grouping.
-
-    Args:
-        df: DataFrame with the columns to plot (plus hue if given).
-        cols: Numeric columns to include.
-        hue: Optional grouping column for color coding.
-
-    Returns:
-        seaborn PairGrid object.
-    """
-    if hue is None:
-        subset = df[cols].dropna()
-    else:
-        subset = df[cols + [hue]].dropna()
-    grid = sns.pairplot(subset, hue=hue, vars=cols,
-                        palette="tab10", diag_kind="kde",
-                        plot_kws={"alpha": 0.4, "s": 10})
-    return grid
-
-
-def plot_missing_values(df, top_n=20, title=""):
-    """Horizontal bar chart of the top-N columns with the most missing values.
-
-    Args:
-        df: DataFrame to check for missing values.
-        top_n: How many columns to show (ranked by % missing).
-        title: Optional plot title.
-
-    Returns:
-        Tuple (fig, ax), or (None, None) if no missing values exist.
-    """
-    missing_pct = (df.isna().mean() * 100).sort_values(ascending=False)
-    missing_pct = missing_pct[missing_pct > 0].head(top_n)
-
-    if missing_pct.empty:
-        return None, None
-
-    fig, ax = plt.subplots(figsize=(8, max(4, len(missing_pct) * 0.35)))
-    missing_pct.sort_values().plot(kind="barh", ax=ax, color="steelblue")
-    ax.set_xlabel("Missing (%)")
-    ax.set_ylabel("Column")
-    ax.set_title(title or f"Missing Values — Top {len(missing_pct)} columns")
-    ax.axvline(x=5, color="red", linestyle="--", linewidth=0.8, alpha=0.7)
-    fig.tight_layout()
-    return fig, ax
-
-
 def plot_scatterplot(df, x, y, hue=None, title=""):
     """Scatterplot between two numeric variables, with optional color grouping.
 
@@ -154,31 +86,3 @@ def plot_scatterplot(df, x, y, hue=None, title=""):
     return fig, ax
 
 
-def plot_countplot(df, col, hue=None, title=""):
-    """Bar chart of value counts for a categorical column.
-
-    Args:
-        df: DataFrame with col (and optionally hue).
-        col: Categorical column to count on the x-axis.
-        hue: Optional column to split the bars by group.
-        title: Optional plot title.
-
-    Returns:
-        Tuple (fig, ax).
-    """
-    fig, ax = plt.subplots(figsize=(9, 5))
-
-    order = None
-    if hasattr(df[col], "cat"):
-        order = list(df[col].cat.categories)
-
-    sns.countplot(data=df, x=col, hue=hue, order=order,
-                  palette="tab10", ax=ax)
-    ax.set_xlabel(col)
-    ax.set_ylabel("Count")
-    ax.set_title(title or f"Count of {col}")
-    ax.tick_params(axis="x", rotation=30)
-    if hue is not None:
-        ax.legend(title=hue)
-    fig.tight_layout()
-    return fig, ax

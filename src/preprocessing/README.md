@@ -55,9 +55,6 @@ full CSV load + merge and writes the result to `cache_path`. Subsequent runs are
 
 ## `cleaner.py` — Functions
 
-### `report_missing(df)` → DataFrame
-Returns a table of columns with missing values, sorted by percentage descending.
-
 ### `recode_zone(df)` → DataFrame
 Creates `zona_establecimiento` (Categorical: `urbana` > `rural`) from P6223.
 
