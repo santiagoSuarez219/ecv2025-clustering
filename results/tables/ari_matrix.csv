@@ -1,0 +1,6 @@
+label,n_valid,n_categories,ari
+nivel_educativo_grupo,124109,4,0.1397
+grupo_etario,166015,5,0.0618
+zona_establecimiento,40111,2,0.0211
+etnia_grupo,166015,4,0.0203
+sexo,166015,2,0.0001
