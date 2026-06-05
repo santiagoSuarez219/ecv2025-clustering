@@ -113,7 +113,7 @@ Looking at the ARI values, education level shows the strongest alignment with cl
 
 Age group also showed some alignment (ARI = 0.06), which might indicate that younger people engage with technology differently from older people even at similar education levels. This would be an interesting angle to explore further.
 
-On the computational side, switching to MiniBatchKMeans for the 166k-row dataset reduced the processing time significantly with almost no change in the metric values, which confirms that the optimization is worth applying for this dataset size.
+On the computational side, the empirical benchmark shows that the crossover between the unoptimized and optimized variants occurs between n = 100,000 and n = 250,000 rows. At the actual dataset size of 166k, the speedup is marginal. The optimization becomes clearly beneficial beyond that threshold — at n = 1,000,000 the optimized variant is 2× faster — with almost no change in the metric values. This confirms that switching to MiniBatchKMeans is worth applying for datasets substantially larger than 166k rows.
 
 ---
 
