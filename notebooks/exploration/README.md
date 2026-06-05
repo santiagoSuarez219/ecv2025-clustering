@@ -16,11 +16,11 @@ All cells are executed with real ECV 2025 data (~221 000 persons).
 
 | Section | Description |
 |---|---|
-| 0. Environment setup | Imports, path resolution, data paths |
+| 0. Environment setup | Imports, path resolution, data paths; `RESULTS_FIG = results/figures/` |
 | 1. Dataset description | Source, modules, merge keys, guiding research question |
 | 2. Data loading & preprocessing | `load_hogar` / `load_educacion` / `load_tic` → `merge_modules` → recoding → `FeatureMatrix` |
 | 3. Dataset overview | Shape (221 043 × 239), variable types, descriptive statistics for the 5 TIC clustering features |
-| 4. Visualisations | Four boxplots/heatmap: digital skills by zone, by education level, Pearson correlation heatmap, digital skills by sex |
+| 4. Visualisations | Four plots exported to `results/figures/`: `boxplot_skills_by_zone.png`, `boxplot_skills_by_edu.png`, `heatmap_tic_correlation.png`, `boxplot_skills_by_sex.png` |
 | 5. Outlier analysis | IQR-based counts per TIC feature; boxplots of the full universe |
 | 6. Summary and conclusions | Key findings: education strongest stratifier, urban/rural gap, negligible sex effect |
 
@@ -45,16 +45,10 @@ All cells are executed with real ECV 2025 data (~221 000 persons).
 
 ```python
 from src.preprocessing.loader import load_hogar, load_educacion, load_tic, merge_modules
-from src.preprocessing.cleaner import (
-    report_missing, recode_zone, recode_education_level,
-    recode_age_group, recode_ethnicity
-)
+from src.preprocessing.cleaner import recode_age_group, recode_ethnicity
 from src.preprocessing.features import FeatureMatrix
 from src.analysis.clustering import select_clustering_features, _CLUSTERING_FEATURES
-from src.visualization.eda_plots import (
-    plot_boxplot_by_group, plot_correlation_heatmap, plot_missing_values
-)
-from src.visualization.cluster_plots import plot_cluster_boxplots
+from src.visualization.eda_plots import plot_boxplot_by_group, plot_correlation_heatmap
 ```
 
 ---

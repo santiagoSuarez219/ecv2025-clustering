@@ -20,7 +20,7 @@ Notebooks are intended to **explain and visualise results**; all algorithm logic
 |---|---|---|
 | `01_eda_ecv2025.ipynb` | `exploration/` | Exploratory data analysis of the ECV 2025 dataset |
 | `02_clustering_results.ipynb` | `reporting/` | K-Means pipeline — sweep k ∈ {2..8}, optimal k=3, PCA 2D, cluster profiles, ARI validation |
-| `03_complexity_optimization.ipynb` | `reporting/` | Timing benchmark — unoptimized vs. standard vs. optimized K-Means sweep (Lab 3 — Item 4) |
+| `03_complexity_optimization.ipynb` | `reporting/` | Wall-clock benchmark — KMeans (unoptimized) vs. MiniBatchKMeans (optimized) across n ∈ {10k … 1M} (Lab 3 — Item 4) |
 
 ---
 
@@ -52,6 +52,20 @@ Notebooks are intended to **explain and visualise results**; all algorithm logic
 | 8. Socioeducational Profiles | Weighted distributions by education, zone, sex, ethnicity, age |
 | 9. ARI Validation | ARI vs. 5 external labels; strongest: `nivel_educativo_grupo` (0.14) |
 | 10. Summary | Key metrics, cluster labels, exported files |
+
+---
+
+## `reporting/03_complexity_optimization.ipynb` — Sections
+
+| Section | Content |
+|---|---|
+| 0. Environment Setup | Imports from `src/` and `sklearn`; `SAMPLE_SIZES = [10k, 50k, 100k, 250k, 500k, 1M]` |
+| 1. Data Pipeline | Load, merge, recode, build feature matrix; scale 5 TIC features with StandardScaler |
+| 2. Theoretical Complexity Summary | O(n) comparison table: unoptimized O(K·k·n·d) vs. optimized O(K·b·k·d) |
+| 3. Wall-Clock Benchmark | `fit()` timed with `time.perf_counter`; silhouette excluded (O(1) in n, masks difference) |
+| 4. Results Table | Timing table exported to `results/tables/timing_comparison.csv` |
+| 5. Visualization | Line plot (log x-axis) exported to `results/figures/timing_comparison.png` |
+| 6. Conclusion | Empirical findings: crossover at n ≈ 100k–250k; at n=1M optimized is 2× faster |
 
 ---
 
